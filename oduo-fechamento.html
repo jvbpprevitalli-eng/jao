@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ODuo — Diagnóstico Personalizado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════ LANDING SCREEN ═══════════ -->
+<div id="landing">
+  <div class="landing-rings">
+    <div class="ring" style="width:800px;height:800px"></div>
+    <div class="ring" style="width:550px;height:550px"></div>
+    <div class="ring" style="width:300px;height:300px;border-color:rgba(26,110,255,.15)"></div>
+  </div>
+  <div class="bg-dots"></div>
+  <div class="landing-content">
+    <img src="assets/LOGO ODUO.png" alt="ODuo" class="landing-logo">
+    <div class="landing-tagline">A maior Geradora de Receita Previsível para Locadoras da América Latina.</div>
+    <div class="landing-title">O diagnóstico que vai mudar<br>os seus próximos 6 meses!</div>
+    <div class="landing-sub">O Método ODuo resolve sua operação em 3 pilares centrais e transforma sua locadora em uma verdadeira máquina de geração de receita previsível.</div>
+    <button class="landing-btn" onclick="goToSetup()">INICIAR DIAGNÓSTICO →</button>
+  </div>
+</div>
+
+<!-- ═══════════ SETUP SCREEN (WIZARD) ═══════════ -->
+<div id="setup" style="display:none">
+  <!-- Hidden fields updated by wizard pills -->
+  <input type="hidden" id="inp-tempo" value="">
+  <input type="hidden" id="inp-fonte" value="">
+  <input type="hidden" id="inp-mkt" value="0">
+  <input type="hidden" id="inp-mkt-hist" value="nao">
+  <input type="hidden" id="inp-mkt-resultado" value="">
+
+  <div class="wiz-container">
+    <!-- STEP 1 — Nome da empresa -->
+    <div class="wiz-step active" data-step="1">
+      <div class="wiz-step-num" id="wiz-num-1"></div>
+      <div class="wiz-question">QUAL É O NOME DA SUA EMPRESA?</div>
+      <input class="wiz-input" id="inp-empresa" type="text" placeholder="Ex: Silva Locações" autocomplete="off">
+    </div>
+
+    <!-- STEP 2 — Nome do responsável -->
+    <div class="wiz-step" data-step="2">
+      <div class="wiz-step-num" id="wiz-num-2"></div>
+      <div class="wiz-question">QUAL É O SEU NOME?</div>
+      <input class="wiz-input" id="inp-nome" type="text" placeholder="Ex: João Silva" autocomplete="off">
+    </div>
+
+    <!-- STEP 3 — Cidade -->
+    <div class="wiz-step" data-step="3">
+      <div class="wiz-step-num" id="wiz-num-3"></div>
+      <div class="wiz-question">ONDE SUA LOCADORA OPERA?</div>
+      <input class="wiz-input" id="inp-cidade" type="text" placeholder="Ex: Campinas / SP" autocomplete="off">
+      <div class="wiz-hint">Isso define para onde vamos direcionar os anúncios.</div>
+    </div>
+
+    <!-- STEP 4 — Faturamento -->
+    <div class="wiz-step" data-step="4">
+      <div class="wiz-step-num" id="wiz-num-4"></div>
+      <div class="wiz-question">QUAL SEU FATURAMENTO MÉDIO MENSAL HOJE?</div>
+      <div class="wiz-input-prefix-wrap">
+        <span class="wiz-prefix">R$</span>
+        <input class="wiz-input wiz-input-prefixed" id="inp-fat" type="text" placeholder="Ex: 80000" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="wiz-hint">Sem julgamentos. Isso define a projeção de crescimento.</div>
+    </div>
+
+    <!-- STEP 5 — Meta de faturamento -->
+    <div class="wiz-step" data-step="5">
+      <div class="wiz-step-num" id="wiz-num-5"></div>
+      <div class="wiz-question">QUAL FATURAMENTO MENSAL VOCÊ QUER ATINGIR?</div>
+      <div class="wiz-input-prefix-wrap">
+        <span class="wiz-prefix">R$</span>
+        <input class="wiz-input wiz-input-prefixed" id="inp-meta" type="text" placeholder="Ex: 150000" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="wiz-hint">Essa meta vai aparecer como destino na sua projeção de crescimento.</div>
+      <div class="wiz-error-msg" id="wiz-err-meta" style="display:none">Sua meta precisa ser maior que seu faturamento atual.</div>
+    </div>
+
+    <!-- STEP 6 — Categorias de equipamento -->
+    <div class="wiz-step" data-step="6">
+      <div class="wiz-step-num" id="wiz-num-6"></div>
+      <div class="wiz-question">O QUE VOCÊ ALUGA?</div>
+      <div class="wiz-hint" style="margin-bottom:16px">Selecione todas as categorias que se aplicam.</div>
+      <div class="cat-grid" id="cat-grid">
+        <label class="cat-check" data-cat="equipamentos-leves" data-cpl="15"><input type="checkbox"><span class="cat-box"></span>Equipamentos leves</label>
+        <label class="cat-check" data-cat="plataformas" data-cpl="100"><input type="checkbox"><span class="cat-box"></span>Plataformas elevatórias</label>
+        <label class="cat-check" data-cat="linha-amarela" data-cpl="300"><input type="checkbox"><span class="cat-box"></span>Linha amarela e terraplenagem</label>
+        <label class="cat-check" data-cat="gerador" data-cpl="80"><input type="checkbox"><span class="cat-box"></span>Gerador</label>
+        <label class="cat-check" data-cat="empilhadeira" data-cpl="60"><input type="checkbox"><span class="cat-box"></span>Empilhadeira</label>
+        <label class="cat-check" data-cat="cacamba" data-cpl="15"><input type="checkbox"><span class="cat-box"></span>Caçamba de entulho</label>
+        <label class="cat-check" data-cat="brinquedos" data-cpl="10"><input type="checkbox"><span class="cat-box"></span>Brinquedos</label>
+        <label class="cat-check" data-cat="munck" data-cpl="0"><input type="checkbox"><span class="cat-box"></span>Caminhão munck</label>
+        <label class="cat-check" data-cat="container" data-cpl="20"><input type="checkbox"><span class="cat-box"></span>Container</label>
+      </div>
+    </div>
+
+    <!-- STEP 7 — Tempo de mercado (pills, auto-advance) -->
+    <div class="wiz-step" data-step="7" data-auto="true">
+      <div class="wiz-step-num" id="wiz-num-7"></div>
+      <div class="wiz-question">HÁ QUANTO TEMPO VOCÊ ESTÁ NO MERCADO?</div>
+      <div class="pill-grid" id="pill-tempo">
+        <button class="pill-btn" data-value="menos1">Menos de 1 ano</button>
+        <button class="pill-btn" data-value="1a3">1 a 3 anos</button>
+        <button class="pill-btn" data-value="3a5">3 a 5 anos</button>
+        <button class="pill-btn" data-value="5a10">5 a 10 anos</button>
+        <button class="pill-btn" data-value="10a20">10 a 20 anos</button>
+        <button class="pill-btn" data-value="20a30">20 a 30 anos</button>
+        <button class="pill-btn" data-value="mais30">Mais de 30 anos</button>
+      </div>
+    </div>
+
+    <!-- STEP 8 — Ocupação da frota -->
+    <div class="wiz-step" data-step="8">
+      <div class="wiz-step-num" id="wiz-num-8"></div>
+      <div class="wiz-question">COMO ESTÁ A OCUPAÇÃO DA SUA FROTA HOJE?</div>
+      <div class="wiz-hint" style="margin-bottom:20px;font-style:italic">Isso revela quanto da sua capacidade está sendo aproveitada.</div>
+      <div class="wiz-duo-row">
+        <div class="wiz-duo-col">
+          <div class="wiz-duo-label">PERCENTUAL ALUGADO</div>
+          <div class="wiz-input-suffix-wrap">
+            <input class="wiz-input wiz-input-suffixed" id="inp-locado" type="text" placeholder="Ex: 70" inputmode="numeric" autocomplete="off">
+            <span class="wiz-suffix">%</span>
+          </div>
+          <div class="wiz-hint" style="margin-top:6px">Equipamentos atualmente em locação</div>
+        </div>
+        <div class="wiz-duo-col">
+          <div class="wiz-duo-label">PERCENTUAL OCIOSO</div>
+          <div class="wiz-input-suffix-wrap">
+            <input class="wiz-input wiz-input-suffixed" id="inp-ocioso" type="text" placeholder="Ex: 30" inputmode="numeric" autocomplete="off">
+            <span class="wiz-suffix">%</span>
+          </div>
+          <div class="wiz-hint" style="margin-top:6px">Equipamentos parados no pátio</div>
+        </div>
+      </div>
+      <div class="wiz-error-msg" id="wiz-err-frota" style="display:none">A soma deve ser 100%. Ajuste os valores.</div>
+    </div>
+
+    <!-- STEP 9 — Gasto com marketing (pills, auto-advance) -->
+    <div class="wiz-step" data-step="9" data-auto="true">
+      <div class="wiz-step-num" id="wiz-num-9"></div>
+      <div class="wiz-question">QUANTO VOCÊ INVESTE EM MARKETING POR MÊS HOJE?</div>
+      <div class="pill-grid" id="pill-mkt">
+        <button class="pill-btn" data-value="0">R$0 (não invisto)</button>
+        <button class="pill-btn" data-value="500">Até R$1.000</button>
+        <button class="pill-btn" data-value="3000">R$1.000 – R$5.000</button>
+        <button class="pill-btn" data-value="7000">Mais de R$5.000</button>
+      </div>
+    </div>
+
+    <!-- STEP 10 — Fonte de clientes (pills, auto-advance) -->
+    <div class="wiz-step" data-step="10" data-auto="true">
+      <div class="wiz-step-num" id="wiz-num-10"></div>
+      <div class="wiz-question">COMO A MAIORIA DOS SEUS CLIENTES CHEGA ATÉ VOCÊ?</div>
+      <div class="pill-grid" id="pill-fonte">
+        <button class="pill-btn" data-value="indicacao">Indicação</button>
+        <button class="pill-btn" data-value="olx">OLX / Mercado Livre</button>
+        <button class="pill-btn" data-value="organico">Redes sociais</button>
+        <button class="pill-btn" data-value="google">Google</button>
+        <button class="pill-btn" data-value="nenhuma">Não sei dizer</button>
+      </div>
+    </div>
+
+    <!-- STEP 11 — Já tentou marketing? (auto-advance) -->
+    <div class="wiz-step" data-step="11" data-auto="true">
+      <div class="wiz-step-num" id="wiz-num-11"></div>
+      <div class="wiz-question">JÁ INVESTIU EM MARKETING DIGITAL ANTES?</div>
+      <div class="pill-grid pill-grid-big" id="pill-mkt-tried">
+        <button class="pill-btn pill-btn-big" data-value="sim">✓  SIM</button>
+        <button class="pill-btn pill-btn-big" data-value="nao">✗  NÃO</button>
+      </div>
+    </div>
+
+    <!-- STEP 12 — O que aconteceu? (condicional, auto-advance) -->
+    <div class="wiz-step" data-step="12" data-auto="true" data-conditional="true">
+      <div class="wiz-step-num" id="wiz-num-12"></div>
+      <div class="wiz-question">O QUE ACONTECEU COM ESSE INVESTIMENTO?</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Isso nos ajuda a entender o que não funcionou e por que a ODuo é diferente.</div>
+      <div class="pill-grid" id="pill-mkt-result">
+        <button class="pill-btn" data-value="sem-retorno-claro" data-hist="sem-retorno">Não tive retorno claro</button>
+        <button class="pill-btn" data-value="sem-resultado" data-hist="sem-retorno">Gastei e não vi resultado nenhum</button>
+        <button class="pill-btn" data-value="funcionou-parou" data-hist="sim">Funcionou um pouco, mas parou</button>
+        <button class="pill-btn" data-value="nunca-soube" data-hist="sem-retorno">Nunca soube se funcionou</button>
+      </div>
+    </div>
+
+    <!-- STEP 13 — Geração de Demanda -->
+    <div class="wiz-step" data-step="13">
+      <div class="wiz-step-num" id="wiz-num-13"></div>
+      <div class="wiz-question">📡 GERAÇÃO DE DEMANDA</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="geracaoDemanda">
+        <label class="prob-item"><input type="checkbox" value="Minha locadora depende principalmente de indicação para conseguir clientes"><span class="prob-box"></span><span>Minha locadora depende principalmente de indicação para conseguir clientes</span></label>
+        <label class="prob-item"><input type="checkbox" value="Tenho semanas com muitos orçamentos e semanas sem nenhum"><span class="prob-box"></span><span>Tenho semanas com muitos orçamentos e semanas sem nenhum</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não sei quantas pessoas pesquisam pelo que eu alugo na minha região"><span class="prob-box"></span><span>Não sei quantas pessoas pesquisam pelo que eu alugo na minha região</span></label>
+        <label class="prob-item"><input type="checkbox" value="Minha locadora não aparece bem no Google quando alguém pesquisa meu equipamento"><span class="prob-box"></span><span>Minha locadora não aparece bem no Google quando alguém pesquisa meu equipamento</span></label>
+      </div>
+    </div>
+
+    <!-- STEP 14 — Presença Digital -->
+    <div class="wiz-step" data-step="14">
+      <div class="wiz-step-num" id="wiz-num-14"></div>
+      <div class="wiz-question">🌐 PRESENÇA DIGITAL</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="presencaDigital">
+        <label class="prob-item"><input type="checkbox" value="Não tenho site, ou meu site é fraco / desatualizado"><span class="prob-box"></span><span>Não tenho site, ou meu site é fraco / desatualizado</span></label>
+        <label class="prob-item"><input type="checkbox" value="Meu perfil no Google Meu Negócio não está completo ou não existe"><span class="prob-box"></span><span>Meu perfil no Google Meu Negócio não está completo ou não existe</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não faço anúncios pagos (Google, Instagram, Facebook)"><span class="prob-box"></span><span>Não faço anúncios pagos (Google, Instagram, Facebook)</span></label>
+        <label class="prob-item"><input type="checkbox" value="Minhas redes sociais ficam paradas ou são irregulares"><span class="prob-box"></span><span>Minhas redes sociais ficam paradas ou são irregulares</span></label>
+        <label class="prob-item"><input type="checkbox" value="Meus concorrentes aparecem antes de mim no Google"><span class="prob-box"></span><span>Meus concorrentes aparecem antes de mim no Google</span></label>
+      </div>
+    </div>
+
+    <!-- STEP 15 — Atendimento -->
+    <div class="wiz-step" data-step="15">
+      <div class="wiz-step-num" id="wiz-num-15"></div>
+      <div class="wiz-question">⚡ ATENDIMENTO E VELOCIDADE</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="atendimento">
+        <label class="prob-item"><input type="checkbox" value="Demoro para responder leads, especialmente fora do horário comercial"><span class="prob-box"></span><span>Demoro para responder leads, especialmente fora do horário comercial</span></label>
+        <label class="prob-item"><input type="checkbox" value="Perco clientes porque o concorrente respondeu antes"><span class="prob-box"></span><span>Perco clientes porque o concorrente respondeu antes</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não tenho ninguém dedicado só para atendimento"><span class="prob-box"></span><span>Não tenho ninguém dedicado só para atendimento</span></label>
+        <label class="prob-item"><input type="checkbox" value="Muitos leads somem depois do primeiro contato"><span class="prob-box"></span><span>Muitos leads somem depois do primeiro contato</span></label>
+      </div>
+    </div>
+
+    <!-- STEP 16 — Processo Comercial -->
+    <div class="wiz-step" data-step="16">
+      <div class="wiz-step-num" id="wiz-num-16"></div>
+      <div class="wiz-question">🎯 PROCESSO COMERCIAL</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="processoComercial">
+        <label class="prob-item"><input type="checkbox" value="Mando orçamento e o cliente some — não faço follow-up organizado"><span class="prob-box"></span><span>Mando orçamento e o cliente some — não faço follow-up organizado</span></label>
+        <label class="prob-item"><input type="checkbox" value="Meu vendedor (ou eu mesmo) não tem um script claro para fechar"><span class="prob-box"></span><span>Meu vendedor (ou eu mesmo) não tem um script claro para fechar</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não sei quantos orçamentos viram locação de fato"><span class="prob-box"></span><span>Não sei quantos orçamentos viram locação de fato</span></label>
+        <label class="prob-item"><input type="checkbox" value="Perco locações por falta de processo, não por falta de interesse do cliente"><span class="prob-box"></span><span>Perco locações por falta de processo, não por falta de interesse do cliente</span></label>
+      </div>
+    </div>
+
+    <!-- STEP 17 — Visibilidade dos Números -->
+    <div class="wiz-step" data-step="17">
+      <div class="wiz-step-num" id="wiz-num-17"></div>
+      <div class="wiz-question">📊 VISIBILIDADE DOS NÚMEROS</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="visibilidadeNumeros">
+        <label class="prob-item"><input type="checkbox" value="Não sei onde estou perdendo leads no meu funil"><span class="prob-box"></span><span>Não sei onde estou perdendo leads no meu funil</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não consigo rastrear de onde vem cada cliente que fecha comigo"><span class="prob-box"></span><span>Não consigo rastrear de onde vem cada cliente que fecha comigo</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não tenho clareza sobre qual equipamento tem mais demanda"><span class="prob-box"></span><span>Não tenho clareza sobre qual equipamento tem mais demanda</span></label>
+        <label class="prob-item"><input type="checkbox" value="Não sei se meu desempenho é bom ou ruim comparado ao mercado"><span class="prob-box"></span><span>Não sei se meu desempenho é bom ou ruim comparado ao mercado</span></label>
+      </div>
+    </div>
+
+    <!-- STEP 18 — Escala -->
+    <div class="wiz-step" data-step="18">
+      <div class="wiz-step-num" id="wiz-num-18"></div>
+      <div class="wiz-question">🚀 ESCALA E PÚBLICO-ALVO</div>
+      <div class="wiz-hint" style="margin-bottom:16px;font-style:italic">Selecione os problemas que se aplicam à sua operação.</div>
+      <div class="prob-panel-inline" data-panel="escala">
+        <label class="prob-item"><input type="checkbox" value="Quero atender mais empresas e construtoras, não só pessoa física"><span class="prob-box"></span><span>Quero atender mais empresas e construtoras, não só pessoa física</span></label>
+        <label class="prob-item"><input type="checkbox" value="Tenho equipamento parado que poderia estar gerando receita"><span class="prob-box"></span><span>Tenho equipamento parado que poderia estar gerando receita</span></label>
+        <label class="prob-item"><input type="checkbox" value="Quero crescer mas não sei por onde começar"><span class="prob-box"></span><span>Quero crescer mas não sei por onde começar</span></label>
+        <label class="prob-item"><input type="checkbox" value="Já tenho demanda, mas quero ser referência na minha região"><span class="prob-box"></span><span>Já tenho demanda, mas quero ser referência na minha região</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wizard navigation -->
+  <div class="wiz-nav">
+    <button class="wiz-back" id="wiz-back" onclick="wizBack()" style="visibility:hidden">← Voltar</button>
+    <div class="wiz-nav-right" id="wiz-nav-right">
+      <button class="wiz-next" id="wiz-next" onclick="wizNext()">CONTINUAR →</button>
+      <div class="wiz-enter-hint">ou pressione Enter ↵</div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="wiz-progress-wrap">
+    <div class="wiz-progress-info">
+      <span class="wiz-progress-step" id="wiz-prog-step">Passo 1 de 13</span>
+      <span class="wiz-progress-pct" id="wiz-prog-pct">0% concluído</span>
+    </div>
+    <div class="wiz-progress-bar">
+      <div class="wiz-progress-fill" id="wiz-prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LOADING SCREEN ═══════════ -->
+<div id="loading" style="display:none">
+  <div class="load-status" id="load-status">Analisando o perfil da empresa...</div>
+  <div class="load-title" id="load-title">PREPARANDO O DIAGNÓSTICO</div>
+  <div class="load-subtitle" id="load-subtitle"></div>
+
+  <div class="load-bar-wrap">
+    <div class="load-bar-track">
+      <div class="load-bar-fill" id="load-bar-fill"></div>
+      <!-- Escavadeira CSS -->
+      <div class="excavator" id="excavator">
+        <div class="exc-body">
+          <div class="exc-cabine"></div>
+        </div>
+        <div class="exc-arm">
+          <div class="exc-arm-upper"></div>
+          <div class="exc-arm-lower">
+            <div class="exc-bucket"></div>
+          </div>
+        </div>
+        <div class="exc-tracks">
+          <div class="exc-wheel exc-wheel-l"></div>
+          <div class="exc-wheel exc-wheel-r"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="load-pct" id="load-pct">0%</div>
+</div>
+
+<!-- ═══════════ PRESENTATION ═══════════ -->
+<div id="presentation">
+
+  <!-- NAV -->
+  <button id="back-btn" onclick="backToSetup()">← Editar dados</button>
+  <div id="nav">
+    <button class="nav-btn" onclick="navigate(-1)">←</button>
+    <div class="nav-dots" id="nav-dots"></div>
+    <span id="nav-counter" class="num">01/08</span>
+    <button class="nav-btn" onclick="navigate(1)">→</button>
+  </div>
+
+  <!-- ─── S1: ABERTURA ─── -->
+  <div class="section" id="s1">
+    <div class="s1-rings">
+      <div class="ring" style="width:700px;height:700px"></div>
+      <div class="ring" style="width:500px;height:500px"></div>
+      <div class="ring" style="width:300px;height:300px;border-color:rgba(26,110,255,.15)"></div>
+    </div>
+    <div class="bg-dots"></div>
+    <div class="s1-content">
+      <div class="s1-welcome label reveal">Diagnóstico personalizado para</div>
+      <div class="s1-name reveal" id="s1-empresa" style="transition-delay:.15s"></div>
+      <div class="s1-tagline reveal" id="s1-sub" style="transition-delay:.3s"></div>
+      <div class="s1-bar reveal" style="transition-delay:.45s"></div>
+      <div class="s1-meta reveal" style="transition-delay:.6s" id="s1-meta"></div>
+    </div>
+  </div>
+
+  <!-- ─── S2: DIAGNÓSTICO ─── -->
+  <div class="section" id="s2">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Diagnóstico de Crescimento</span></div>
+    </div>
+    <div class="diag-grid">
+      <div>
+        <div class="label reveal" style="margin-bottom:12px">Diagnóstico da sua operação</div>
+        <div class="d1 reveal" style="transition-delay:.1s">O QUE ESTÁ <br><span class="accent">EM JOGO.</span></div>
+        <div id="diag-context" class="body-m reveal" style="transition-delay:.15s;margin-top:20px;color:var(--muted);font-size:18px;max-width:480px"></div>
+        <div id="diag-problems" class="diag-problems reveal" style="transition-delay:.25s;margin-top:20px"></div>
+      </div>
+      <div class="diag-right">
+        <div class="diag-card reveal" style="transition-delay:.15s">
+          <div class="diag-card-label">Faturamento atual</div>
+          <div class="diag-card-val num red-t" id="diag-atual"></div>
+          <div class="diag-card-sub" id="diag-atual-sub">por mês, hoje</div>
+        </div>
+        <div style="text-align:center" class="reveal" style="transition-delay:.2s">
+          <div style="font-size:28px;color:var(--accent);animation:bounce .8s ease-in-out infinite">↓</div>
+          <div class="label" style="margin-top:4px">com o método ODuo</div>
+        </div>
+        <div class="diag-card diag-potential reveal" style="transition-delay:.25s">
+          <div class="diag-card-label" style="color:var(--green)">Potencial projetado (6 meses)</div>
+          <div class="diag-card-val num green" id="diag-potencial"></div>
+          <div class="diag-card-sub" id="diag-pot-sub">baseado em locadoras similares</div>
+        </div>
+        <div class="card-orange reveal" style="transition-delay:.3s;border-radius:12px;padding:16px 20px">
+          <div class="label" style="color:var(--accent)">Receita sendo deixada na mesa todo mês</div>
+          <div class="num" style="font-size:28px;font-weight:700;color:var(--accent);margin-top:6px" id="diag-gap"></div>
+          <div class="diag-card-sub" id="diag-gap-sub" style="margin-top:4px">diferença entre onde você está e onde pode chegar em 6 meses</div>
+        </div>
+        <div class="reveal" style="transition-delay:.35s;border-radius:12px;padding:16px 20px;background:rgba(255,68,68,.12);border:1px solid rgba(255,68,68,.5)">
+          <div class="label" style="color:var(--red)">Receita perdida por ano</div>
+          <div class="num" style="font-size:32px;font-weight:700;color:var(--red);margin-top:6px" id="diag-gap-anual"></div>
+          <div class="diag-card-sub" style="margin-top:4px;color:rgba(255,68,68,.7)">se nada mudar nos próximos 12 meses</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S-CASES: CASES PERSONALIZADOS ─── -->
+  <div class="section" id="s-cases">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Cases de Sucesso</span></div>
+    </div>
+    <div class="cases-page-layout">
+      <div class="cases-page-header">
+        <div class="label reveal" style="margin-bottom:12px">Quem já passou pelo mesmo caminho</div>
+        <div class="d2 reveal" style="transition-delay:.1s" id="cases-title"></div>
+        <div class="body-m reveal muted" style="transition-delay:.15s;font-size:15px;margin-top:12px">Cases selecionados com base no seu segmento, porte e nos problemas que você identificou.</div>
+      </div>
+      <div class="cases-page-grid" id="cases-page-grid"></div>
+      <div class="cases-page-footer reveal" style="transition-delay:.4s">
+        <div style="font-family:var(--font-n);font-size:20px;font-weight:700;color:var(--accent)">+500 locadoras atendidas em todo o Brasil</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px" id="cases-footer-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S3: AUTORIDADE ODUO ─── -->
+  <div class="section" id="s3">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Por que a ODuo</span></div>
+    </div>
+    <div class="auth-layout">
+      <!-- LEFT — Text -->
+      <div class="auth-left">
+        <div class="label reveal" style="margin-bottom:10px">Por que confiar na ODuo</div>
+        <div class="d2 reveal" style="transition-delay:.1s">500 LOCADORAS.<br>UM ÚNICO MERCADO.</div>
+        <div class="body-m reveal" style="transition-delay:.2s;margin-top:14px;max-width:440px;line-height:1.6;font-size:15px;color:var(--muted)">A ODuo não é uma agência de marketing que também atende locadora. Somos a única assessoria do Brasil construída exclusivamente para este mercado — com método, dados e cases de todas as categorias de equipamento, em todas as regiões do país.</div>
+        <div class="reveal" style="transition-delay:.25s;width:40px;height:2px;background:var(--accent);border-radius:2px;margin:16px 0"></div>
+        <div class="auth-quote-card reveal" style="transition-delay:.3s;padding:16px 20px">
+          <div style="font-size:20px;color:var(--accent);margin-bottom:8px">❤️</div>
+          <div style="font-family:var(--font-b);font-style:italic;font-size:14px;line-height:1.6;color:var(--white)">Se você está com uma dor no peito, vai ao cardiologista. Não ao clínico geral.<br><br>Então por que confiar a saúde da sua locadora a uma empresa que não é especialista no seu mercado?</div>
+        </div>
+        <div class="auth-metrics reveal" style="transition-delay:.4s">
+          <div class="auth-metric">
+            <div class="num" style="font-size:32px;font-weight:700;color:var(--accent)">+500</div>
+            <div class="label">Locadoras atendidas</div>
+          </div>
+          <div class="auth-metric">
+            <div class="num" style="font-size:32px;font-weight:700;color:var(--white)">100%</div>
+            <div class="label">Foco em locação</div>
+          </div>
+          <div class="auth-metric">
+            <div class="num" style="font-size:32px;font-weight:700;color:var(--green)">5 anos</div>
+            <div class="label">Construindo o método</div>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT — Mapa do Brasil SVG -->
+      <div class="auth-right reveal" style="transition-delay:.2s">
+        <div class="auth-map-wrap">
+          <div class="auth-map-img-container">
+            <img src="assets/mapa brasil.png" alt="Mapa do Brasil ODuo" class="auth-map-img">
+            <div class="auth-map-dots" id="map-dots-container"></div>
+          </div>
+        </div>
+        <div class="auth-map-label">
+          <span style="color:var(--muted)">Locadoras ativas com o Método ODuo</span>
+          <span class="auth-live-badge">● AO VIVO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S-METODO: MÉTODO ODUO ─── -->
+  <div class="section" id="s-metodo">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Nosso Sistema</span></div>
+    </div>
+    <div class="metodo-header">
+      <div class="label reveal" style="margin-bottom:12px">Nosso Sistema</div>
+      <div class="d2 reveal" style="transition-delay:.1s">O MÉTODO <span class="accent">ODUO</span></div>
+      <div class="body-m reveal muted" style="transition-delay:.15s;font-size:16px;margin-top:12px" id="metodo-sub"></div>
+    </div>
+    <div class="metodo-layout">
+      <!-- LEFT — SVG Diagram -->
+      <div class="metodo-svg-wrap reveal" style="transition-delay:.2s">
+        <svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px;overflow:visible">
+          <!-- Base / Foundation -->
+          <rect x="20" y="280" width="440" height="18" rx="3" fill="#1E2D4A"/>
+          <rect x="30" y="270" width="420" height="14" rx="2" fill="#152040" stroke="#FF5E00" stroke-width="1" opacity=".6"/>
+
+          <!-- Entablature (top beam) holding "Oportunidades" -->
+          <rect x="30" y="42" width="420" height="14" rx="2" fill="#152040" stroke="#FF5E00" stroke-width="1" opacity=".6"/>
+          <rect x="20" y="30" width="440" height="16" rx="3" fill="#1E2D4A"/>
+          <rect x="10" y="18" width="460" height="16" rx="4" fill="var(--accent)" opacity=".9"/>
+
+          <!-- "OPORTUNIDADES" text on top -->
+          <text x="240" y="14" text-anchor="middle" fill="#F2EDE6" font-family="Bebas Neue,sans-serif" font-size="22" letter-spacing="6">OPORTUNIDADES</text>
+
+          <!-- PILAR 1 — DEMANDA -->
+          <g id="pilar-demanda">
+            <!-- Capital (top ornament) -->
+            <rect x="52" y="56" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <rect x="60" y="62" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <!-- Shaft (column body) -->
+            <rect x="68" y="68" width="64" height="190" rx="4" fill="#FF5E00"/>
+            <!-- Fluting lines -->
+            <line x1="80" y1="72" x2="80" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="92" y1="72" x2="92" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="104" y1="72" x2="104" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="120" y1="72" x2="120" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <!-- Base ornament -->
+            <rect x="60" y="258" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <rect x="52" y="262" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <!-- Label -->
+            <text x="100" y="168" text-anchor="middle" fill="#F2EDE6" font-family="Bebas Neue,sans-serif" font-size="16" letter-spacing="3" transform="rotate(-90,100,168)">DEMANDA</text>
+          </g>
+
+          <!-- PILAR 2 — FILTRO -->
+          <g id="pilar-filtro">
+            <rect x="192" y="56" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <rect x="200" y="62" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <rect x="208" y="68" width="64" height="190" rx="4" fill="#FF5E00"/>
+            <line x1="220" y1="72" x2="220" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="232" y1="72" x2="232" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="244" y1="72" x2="244" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="260" y1="72" x2="260" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <rect x="200" y="258" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <rect x="192" y="262" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <text x="240" y="168" text-anchor="middle" fill="#F2EDE6" font-family="Bebas Neue,sans-serif" font-size="16" letter-spacing="3" transform="rotate(-90,240,168)">FILTRO</text>
+          </g>
+
+          <!-- PILAR 3 — CONVERSÃO -->
+          <g id="pilar-conversao">
+            <rect x="332" y="56" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <rect x="340" y="62" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <rect x="348" y="68" width="64" height="190" rx="4" fill="#FF5E00"/>
+            <line x1="360" y1="72" x2="360" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="372" y1="72" x2="372" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="384" y1="72" x2="384" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <line x1="400" y1="72" x2="400" y2="254" stroke="#CC4A00" stroke-width="1" opacity=".4"/>
+            <rect x="340" y="258" width="80" height="6" rx="1" fill="#FF5E00" opacity=".5"/>
+            <rect x="332" y="262" width="96" height="8" rx="2" fill="#CC4A00"/>
+            <text x="380" y="168" text-anchor="middle" fill="#F2EDE6" font-family="Bebas Neue,sans-serif" font-size="16" letter-spacing="3" transform="rotate(-90,380,168)">CONVERSÃO</text>
+          </g>
+
+          <!-- Glow on pillars -->
+          <rect x="68" y="68" width="64" height="190" rx="4" fill="url(#none)" opacity="0" class="pilar-glow" id="glow-demanda"/>
+          <rect x="208" y="68" width="64" height="190" rx="4" fill="url(#none)" opacity="0" class="pilar-glow" id="glow-filtro"/>
+          <rect x="348" y="68" width="64" height="190" rx="4" fill="url(#none)" opacity="0" class="pilar-glow" id="glow-conversao"/>
+        </svg>
+      </div>
+      <!-- RIGHT — 3 Pilar Cards -->
+      <div class="metodo-cards">
+        <div class="metodo-card reveal" id="metodo-card-demanda" style="transition-delay:.25s"></div>
+        <div class="metodo-card reveal" id="metodo-card-filtro" style="transition-delay:.35s"></div>
+        <div class="metodo-card reveal" id="metodo-card-conversao" style="transition-delay:.45s"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S-SOL: SOLUÇÃO PERSONALIZADA ─── -->
+  <div class="section" id="s-sol">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Solução Personalizada</span></div>
+    </div>
+    <div class="sol-layout">
+      <div class="sol-header">
+        <div class="label reveal" style="margin-bottom:12px">Como a ODuo resolve cada problema identificado</div>
+        <div class="d2 reveal" style="transition-delay:.1s">SOLUÇÃO SOB MEDIDA<br>PARA A <span class="accent" id="sol-empresa">EMPRESA.</span></div>
+        <div class="body-m reveal muted" style="transition-delay:.15s;font-size:16px;margin-top:12px;margin-bottom:32px">Com base nos problemas que você identificou, aqui está o que a ODuo implementa na sua operação.</div>
+      </div>
+      <div class="sol-scroll">
+        <div id="sol-container" class="sol-grid"></div>
+        <div id="sol-tambem-header" class="sol-tambem-title" style="display:none">
+          <div class="d3 accent" style="margin-top:40px;margin-bottom:20px">TAMBÉM FAZ PARTE DA SUA SOLUÇÃO</div>
+        </div>
+        <div id="sol-tambem-container" class="tambem-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S4: CALCULADORA ROI ─── -->
+  <div class="section" id="s4">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Calculadora de Retorno</span></div>
+    </div>
+    <div class="roi-header">
+      <div class="label reveal">Simule o seu retorno</div>
+      <div class="d2 reveal" style="transition-delay:.1s">QUANTO VOCÊ <span class="accent">VAI GANHAR.</span></div>
+      <div class="body-m reveal muted" style="transition-delay:.15s;font-size:15px;margin-top:8px" id="roi-context"></div>
+    </div>
+    <div class="roi-paired-grid">
+      <!-- Row 1: CPL → Leads -->
+      <div class="cpl-wrap reveal" style="transition-delay:.17s">
+        <div class="cpl-display">CPL médio estimado: <strong id="cpl-display">R$0</strong></div>
+        <div class="cpl-edit-row">
+          <span class="cpl-edit-label">Ajustar CPL:</span>
+          <div class="cpl-input-wrap">
+            <span>R$</span>
+            <input type="number" id="cpl-input" min="1" max="1000" value="15" oninput="calcROI()">
+          </div>
+          <button class="cpl-reset" onclick="resetCPL()">Restaurar padrão</button>
+        </div>
+        <div class="cpl-note">CPL = Custo por Lead.</div>
+      </div>
+      <div class="roi-result-card reveal" style="transition-delay:.17s">
+        <div>
+          <div class="label">Leads qualificados/mês</div>
+          <div class="num" id="roi-leads" style="font-size:32px;font-weight:700;color:var(--white)">—</div>
+        </div>
+        <div style="font-size:28px">📥</div>
+      </div>
+
+      <!-- Row 2: Ticket → Contratos -->
+      <div class="cpl-wrap reveal" style="transition-delay:.2s">
+        <div class="cpl-display">Ticket médio por locação: <strong id="ticket-display">R$0</strong></div>
+        <div class="cpl-edit-row">
+          <span class="cpl-edit-label">Ajustar ticket:</span>
+          <div class="cpl-input-wrap">
+            <span>R$</span>
+            <input type="number" id="ticket-input" min="1" max="100000" value="2000" oninput="calcROI()">
+          </div>
+          <button class="cpl-reset" onclick="resetTicket()">Restaurar padrão</button>
+        </div>
+        <div class="cpl-note">Valor médio de uma locação fechada.</div>
+      </div>
+      <div class="roi-result-card reveal" style="transition-delay:.2s">
+        <div>
+          <div class="label">Contratos fechados/mês</div>
+          <div class="num" id="roi-contratos" style="font-size:32px;font-weight:700;color:var(--white)">—</div>
+        </div>
+        <div style="font-size:28px">✍️</div>
+      </div>
+
+      <!-- Row 3: Investimento → Receita -->
+      <div class="slider-wrap reveal" style="transition-delay:.23s">
+        <div class="slider-label">Investimento mensal em anúncios</div>
+        <div class="slider-val num" id="sl-val">R$2.000</div>
+        <input type="range" id="sl-ads" min="500" max="20000" step="500" value="2000" oninput="calcROI()">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px">
+          <span>R$500</span><span>R$20.000</span>
+        </div>
+      </div>
+      <div class="roi-result-card highlight reveal" style="transition-delay:.23s">
+        <div>
+          <div class="label">Receita adicional estimada/mês</div>
+          <div class="num green" id="roi-receita" style="font-size:32px;font-weight:700">—</div>
+        </div>
+        <div style="font-size:28px">📈</div>
+      </div>
+
+      <!-- Row 4: Taxa → ROI -->
+      <div class="slider-wrap reveal" style="transition-delay:.26s">
+        <div class="slider-label">Taxa de fechamento estimada</div>
+        <div class="slider-val num" id="sl-taxa">25%</div>
+        <input type="range" id="sl-close" min="10" max="60" step="5" value="25" oninput="calcROI()">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px">
+          <span>Conservador 10%</span><span>Alto 60%</span>
+        </div>
+      </div>
+      <div class="roi-result-card reveal" style="transition-delay:.26s;border-color:rgba(255,215,0,.4);background:rgba(255,215,0,.04)">
+        <div>
+          <div class="label" style="color:var(--gold)">Retorno sobre o investimento</div>
+          <div class="num" id="roi-roi" style="font-size:32px;font-weight:700;color:var(--gold)">—</div>
+        </div>
+        <div style="font-size:28px">🏆</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S6: PROJEÇÃO ─── -->
+  <div class="section" id="s6">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Projeção de Crescimento</span></div>
+    </div>
+    <div class="proj-layout">
+      <div class="proj-stats">
+        <div class="label reveal">Seus próximos 6 meses</div>
+        <div class="d3 reveal" style="transition-delay:.1s">O QUE<br><span class="accent">TE ESPERA.</span></div>
+        <div class="proj-stat reveal" style="transition-delay:.15s">
+          <div class="label">Faturamento atual</div>
+          <div class="num red-t" id="proj-atual" style="font-size:28px;font-weight:700"></div>
+        </div>
+        <div class="proj-stat reveal" style="transition-delay:.2s;border-color:rgba(0,230,118,.3)">
+          <div class="label" style="color:var(--green)">Projeção em 6 meses</div>
+          <div class="num green" id="proj-6m" style="font-size:28px;font-weight:700"></div>
+        </div>
+        <div class="proj-stat reveal" style="transition-delay:.25s;border-color:rgba(255,94,0,.3)">
+          <div class="label" style="color:var(--accent)">Crescimento estimado</div>
+          <div class="num accent" id="proj-cresc" style="font-size:28px;font-weight:700"></div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6" class="reveal" style="transition-delay:.3s" id="proj-note"></div>
+      </div>
+      <div class="chart-wrap reveal" style="transition-delay:.2s">
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--border)"></span>Sem ODuo</span>
+          <span><span class="legend-dot" style="background:var(--accent)"></span><span id="chart-empresa-label">Com ODuo</span></span>
+        </div>
+        <div class="chart-container"><canvas id="projChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S8: FECHAMENTO ─── -->
+  <div class="section" id="s8">
+    <div class="close-rings">
+      <div class="ring" style="width:900px;height:900px;opacity:.06"></div>
+      <div class="ring" style="width:600px;height:600px;opacity:.04;border-color:rgba(0,230,118,.2)"></div>
+    </div>
+    <div class="close-content close-two-col">
+      <div class="close-left">
+        <div class="label reveal" style="margin-bottom:12px">Uma decisão. Uma direção.</div>
+        <div class="d2 reveal" style="transition-delay:.1s"><span id="close-empresa" class="accent"></span><br>PODE SER<br>O PRÓXIMO CASE.</div>
+        <div class="close-summary reveal" style="transition-delay:.2s" id="close-summary"></div>
+        <button class="cta-big reveal" style="transition-delay:.35s;width:100%;margin-top:24px" onclick="navigate(1)">QUERO CRESCER MINHA LOCADORA →</button>
+      </div>
+      <div class="close-right">
+        <div class="close-checks reveal" style="transition-delay:.2s" id="close-checks"></div>
+        <div class="close-social reveal" style="transition-delay:.45s">
+          <span>⭐⭐⭐⭐⭐</span>
+          <span>+500 locadoras</span>
+          <span>Brasil inteiro</span>
+          <span>Garantia de resultado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S-DIAG: DIAGNÓSTICO COMPLETO DA OPERAÇÃO ─── -->
+  <div class="section" id="s-diag">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Diagnóstico Completo</span></div>
+    </div>
+    <div class="diag-full-layout">
+      <div class="diag-full-header reveal">
+        <div class="label" style="margin-bottom:12px">Análise detalhada baseada nas suas respostas</div>
+        <div class="d2">DIAGNÓSTICO<br>COMPLETO DA <span class="accent" id="diag-full-empresa">EMPRESA.</span></div>
+        <div class="body-m muted" style="margin-top:12px;font-size:15px" id="diag-full-intro"></div>
+      </div>
+
+      <!-- 1. PERFIL DA EMPRESA -->
+      <div class="diag-full-summary reveal" style="transition-delay:.08s">
+        <div class="diag-summary-title">1. PERFIL DA EMPRESA</div>
+        <div id="diag-perfil-empresa"></div>
+      </div>
+
+      <!-- 2. RESUMO EXECUTIVO -->
+      <div class="diag-full-summary reveal" style="transition-delay:.1s">
+        <div class="diag-summary-title">2. RESUMO EXECUTIVO</div>
+        <div class="diag-summary-grid" id="diag-summary-grid"></div>
+      </div>
+
+      <!-- 3. ANÁLISE FINANCEIRA -->
+      <div class="diag-full-section reveal" style="transition-delay:.12s">
+        <div class="diag-section-title">💰 3. ANÁLISE FINANCEIRA E DE CAPACIDADE</div>
+        <div class="diag-section-body" id="diag-financeiro"></div>
+      </div>
+
+      <!-- 4-9. ANÁLISE POR PILAR (cada um com Situação, Consequências, Plano de Ação, Previsão) -->
+      <div class="diag-full-section reveal" style="transition-delay:.15s">
+        <div class="diag-section-title">📡 4. GERAÇÃO DE DEMANDA</div>
+        <div class="diag-section-body" id="diag-pilar-demanda"></div>
+      </div>
+
+      <div class="diag-full-section reveal" style="transition-delay:.18s">
+        <div class="diag-section-title">🌐 5. PRESENÇA DIGITAL</div>
+        <div class="diag-section-body" id="diag-pilar-digital"></div>
+      </div>
+
+      <div class="diag-full-section reveal" style="transition-delay:.21s">
+        <div class="diag-section-title">⚡ 6. ATENDIMENTO E VELOCIDADE DE RESPOSTA</div>
+        <div class="diag-section-body" id="diag-pilar-atendimento"></div>
+      </div>
+
+      <div class="diag-full-section reveal" style="transition-delay:.24s">
+        <div class="diag-section-title">🎯 7. PROCESSO COMERCIAL</div>
+        <div class="diag-section-body" id="diag-pilar-comercial"></div>
+      </div>
+
+      <div class="diag-full-section reveal" style="transition-delay:.27s">
+        <div class="diag-section-title">📊 8. VISIBILIDADE E INTELIGÊNCIA DE DADOS</div>
+        <div class="diag-section-body" id="diag-pilar-numeros"></div>
+      </div>
+
+      <div class="diag-full-section reveal" style="transition-delay:.3s">
+        <div class="diag-section-title">🚀 9. ESCALA E POSICIONAMENTO DE MERCADO</div>
+        <div class="diag-section-body" id="diag-pilar-escala"></div>
+      </div>
+
+      <!-- 10. PLANO DE AÇÃO CONSOLIDADO -->
+      <div class="diag-full-section reveal" style="transition-delay:.33s" style="border-left:3px solid var(--accent)">
+        <div class="diag-section-title" style="color:var(--accent)">📋 10. PLANO DE AÇÃO CONSOLIDADO</div>
+        <div class="diag-section-body" id="diag-plano-acao"></div>
+      </div>
+
+      <!-- 11. TIMELINE DE IMPLEMENTAÇÃO -->
+      <div class="diag-full-section reveal" style="transition-delay:.36s">
+        <div class="diag-section-title" style="color:var(--accent)">📅 11. TIMELINE DE IMPLEMENTAÇÃO</div>
+        <div class="diag-section-body" id="diag-timeline"></div>
+      </div>
+
+      <!-- 12. PREVISÃO DE RESULTADOS -->
+      <div class="diag-full-section reveal" style="transition-delay:.39s">
+        <div class="diag-section-title" style="color:var(--green)">📈 12. PREVISÃO DE RESULTADOS</div>
+        <div class="diag-section-body" id="diag-previsao"></div>
+      </div>
+
+      <!-- 13. PROGNÓSTICO FINAL -->
+      <div class="diag-full-prognostico reveal" style="transition-delay:.42s">
+        <div class="diag-section-title" style="color:var(--green)">✅ 13. PROGNÓSTICO E RECOMENDAÇÃO FINAL</div>
+        <div class="diag-section-body" id="diag-prognostico"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S-CUSTO: COMPARATIVO DE CUSTO ─── -->
+  <div class="section" id="s-custo">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Comparativo</span></div>
+    </div>
+    <div class="custo-title reveal">
+      <div class="d2">PARA MONTAR ESSE MÉTODO<br>POR CONTA PRÓPRIA,<br><span class="accent">VOCÊ PRECISARIA DE:</span></div>
+    </div>
+    <div class="custo-layout">
+      <div class="custo-left">
+        <div class="custo-item custo-reveal" data-custo-step="1">
+          <span>Gestor de Tráfego Especialista</span>
+          <span class="custo-val">R$5.000/MÊS</span>
+        </div>
+        <div class="custo-item custo-reveal" data-custo-step="2">
+          <span>Gestor de Projetos</span>
+          <span class="custo-val">R$6.500/MÊS</span>
+        </div>
+        <div class="custo-item custo-reveal" data-custo-step="3">
+          <span>Redator SEO</span>
+          <span class="custo-val">R$3.500/MÊS</span>
+        </div>
+        <div class="custo-item custo-reveal" data-custo-step="4">
+          <span>Head Social Media / Consultor</span>
+          <span class="custo-val">R$4.000/MÊS</span>
+        </div>
+        <div class="custo-item custo-reveal" data-custo-step="5">
+          <span>Programador</span>
+          <span class="custo-val">R$8.000/MÊS</span>
+        </div>
+        <div class="custo-item custo-reveal" data-custo-step="6">
+          <span>Editor de Vídeo</span>
+          <span class="custo-val">R$3.000/MÊS</span>
+        </div>
+        <div class="custo-reveal" data-custo-step="6" style="margin-top:16px">
+          <div style="height:2px;background:var(--accent);border-radius:1px"></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5">Sem contar encargos trabalhistas, férias, 13º, plano de saúde e tempo de gestão.</div>
+        </div>
+      </div>
+      <div class="custo-right">
+        <div class="custo-total-card custo-reveal" data-custo-step="7">
+          <div class="label" style="margin-bottom:8px">No total</div>
+          <div class="custo-total-val">+R$30.000/MÊS</div>
+          <div style="font-weight:700;font-size:18px;color:var(--white);margin-top:4px">+ BENEFÍCIOS</div>
+          <div style="font-size:14px;color:var(--muted);margin-top:6px">por mês, todo mês, sem garantia de resultado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── S5: PLANO RECOMENDADO ─── -->
+  <div class="section" id="s5">
+    <div class="bg-dots"></div>
+    <div class="section-top">
+      <div class="section-title-tag"><div class="dot"></div><span class="label">Recomendação personalizada</span></div>
+    </div>
+    <div class="plan-page-layout">
+      <!-- Header -->
+      <div class="plan-page-header reveal">
+        <div class="label" style="margin-bottom:8px" id="plan-page-label">A solução completa para a empresa</div>
+        <div class="d3">O PLANO FEITO PRA <span class="accent" id="plan-emp-name">VOCÊ.</span></div>
+        <div class="body-m reveal" style="line-height:1.7;color:var(--muted);font-size:clamp(14px,1.6vw,17px);margin-top:12px;max-width:800px;margin-left:auto;margin-right:auto" id="plan-texto-personalizado"></div>
+        <div class="plan-period-toggle reveal" style="transition-delay:.2s;margin-top:16px" id="plan-period-toggle"></div>
+      </div>
+
+      <!-- Plan card: horizontal layout -->
+      <div class="plan-card-h reveal" style="transition-delay:.25s" id="plan-card">
+        <div class="plan-card-h-left">
+          <div class="plan-badge" id="plan-badge"></div>
+          <div class="plan-card-name" id="plan-name"></div>
+          <div class="plan-price-block" id="plan-price-block"></div>
+          <div class="plan-ad" id="plan-ad"></div>
+        </div>
+        <div class="plan-card-h-right">
+          <div class="plan-entregas-header">O QUE ESTÁ INCLUÍDO</div>
+          <div class="plan-entregas-list" id="plan-entregas-list"></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);text-align:center">Valores não incluem o investimento em anúncios. Anúncios gerenciados pela ODuo em conta do cliente.</div>
+
+      <!-- Compare -->
+      <div class="plan-compare-full reveal" style="transition-delay:.3s">
+        <div class="plan-compare-trigger">
+          <span style="color:var(--muted)">Comparar todos os planos: </span>
+          <span class="plan-compare-link" onclick="toggleCompare()">Ver todos os planos →</span>
+        </div>
+        <div class="plan-compare-panel" id="plan-compare-panel" style="display:none">
+          <div id="plan-compare-grid" class="plan-compare-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #presentation -->
+
+<script src="main.js"></script>
+</body>
+</html>
